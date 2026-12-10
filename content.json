@@ -13,7 +13,9 @@
     ]
   },
   "closedWeekdays": [],
-  "closedDates": [],
+  "closedDates": [
+    "2026-12-12"
+  ],
   "gallery": [
     {
       "src": "photos/g01-stage.jpg",

@@ -19,6 +19,7 @@
 </script>
 <meta name="theme-color" content="#0e1c2b">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="canonical" href="https://feelslikejazz.co.kr/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&family=DM+Serif+Display&family=Nanum+Myeongjo:wght@700&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Batang:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
@@ -455,7 +456,8 @@ try{
 { const th=['bossa','record','bluenote','velvet','green'].includes(C.theme)?C.theme:'bossa';
   document.documentElement.setAttribute('data-theme',th);
   const tc=document.querySelector('meta[name="theme-color"]'), bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  if(tc&&bg) tc.setAttribute('content',bg); }
+  if(tc&&bg) tc.setAttribute('content',bg);
+  const fav=document.querySelector('link[rel="icon"]'); if(fav) fav.href='favicon-'+th+'.svg'; }
 const arr=(v,d)=>Array.isArray(v)?v:d;
 const HOURS={...DEFAULTS.hours,...(C.hours||{})}; HOURS.sets=arr(HOURS.sets,DEFAULTS.hours.sets).filter(Boolean);
 const CLOSED_WEEKDAYS=arr(C.closedWeekdays,[]).map(Number);

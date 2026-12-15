@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>기분이 재즈 · 신청곡과 채팅</title>
+<meta name="description" content="기분이 재즈에서 듣고 싶은 곡을 신청하고 한마디 남겨 보세요. 영업 중에만 열립니다.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ede1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1c2b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<!--
+  손님 화면(신청곡·채팅)을 가게 홈페이지 주소로 여는 페이지입니다.
+  실제 화면은 가게 아이맥 서버에 있고, 이 페이지는 그 화면을 화면 가득 끼워서 보여 줍니다.
+  그래서 손님 주소창에는 feelslikejazz.co.kr/chat 만 보입니다.
+  아이맥 서버 주소가 바뀌면 아래 GUEST_URL 한 줄만 고치면 됩니다.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3ede1; color: #0e1c2b; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  #frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s; }
+  #frame.on { opacity: 1; }
+  #wait { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  #wait.off { display: none; }
+  .en { font-family: Georgia, serif; font-style: italic; color: #7d5c22; letter-spacing: .08em; font-size: 17px; }
+  h1 { font-size: 22px; margin: 14px 0 10px; }
+  p { margin: 0; font-size: 15px; line-height: 1.7; color: #56687a; }
+  a.home { display: inline-block; margin-top: 18px; padding: 11px 20px; border-radius: 999px; background: #c9a262; color: #0e1c2b; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .hide { display: none; }
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #0e1c2b; color: #f3ede1; }
+    .en { color: #c9a262; }
+    p { color: #9fb0c0; }
+  }
+</style>
+</head>
+<body>
+<div id="wait">
+  <div>
+    <div class="en">Feels like Jazz</div>
+    <h1 id="wait-title">불러오는 중이에요</h1>
+    <p id="wait-text">잠시만 기다려 주세요.</p>
+    <a id="wait-home" class="home hide" href="../">가게 홈페이지 보기</a>
+  </div>
+</div>
+<iframe id="frame" title="기분이 재즈 신청곡과 채팅" allow="autoplay; encrypted-media; fullscreen"></iframe>
+<script>
+(function () {
+  var GUEST_URL = 'https://flj-imac.tail647679.ts.net/guest/';
+  var GUEST_ORIGIN = GUEST_URL.split('/').slice(0, 3).join('/');
+  var frame = document.getElementById('frame');
+  var wait = document.getElementById('wait');
+  var ready = false;
+
+  // 손님 화면이 "떴어요"라고 알려 오면 기다림 안내를 치우고 화면을 보여 줍니다.
+  window.addEventListener('message', function (e) {
+    if (e.origin !== GUEST_ORIGIN || !e.data || e.data.type !== 'flj-guest-ready') return;
+    ready = true;
+    frame.className = 'on';
+    wait.className = 'off';
+  });
+
+  // 10초가 지나도 안 뜨면(가게 컴퓨터가 꺼져 있을 때 등) 안내를 바꿉니다.
+  setTimeout(function () {
+    if (ready) return;
+    document.getElementById('wait-title').textContent = '지금은 열리지 않아요';
+    document.getElementById('wait-text').innerHTML = '신청곡과 채팅은 영업 중에만 열려요.<br>잠시 뒤에 다시 열어 주세요.';
+    document.getElementById('wait-home').className = 'home';
+  }, 10000);
+
+  // 키보드가 올라오면 보이는 영역만큼만 화면을 줄여서, 입력칸이 키보드에 가리지 않게 합니다.
+  var vv = window.visualViewport;
+  if (vv) {
+    var fit = function () {
+      frame.style.height = vv.height + 'px';
+      frame.style.top = vv.offsetTop + 'px';
+      window.scrollTo(0, 0);
+    };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+  }
+
+  frame.src = GUEST_URL;
+})();
+</script>
+</body>
+</html>

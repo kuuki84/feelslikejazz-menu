@@ -315,6 +315,8 @@ function renderAbout(){
     <p class="hint">쉬는 날에는 홈페이지 맨 위에 「오늘은 쉬어요」라고 나와요.</p>
 
     <h2>첫 화면 소개 글</h2>
+    <div class="box"><label>화면 테마 (색과 제목 글꼴)<select data-p="theme">${[['bossa','보사노바 오후 · 밝음'],['record','레코드 재킷 · 밝음'],['bluenote','한밤의 블루노트 · 어두움'],['velvet','벨벳 서퍼클럽 · 어두움'],['green','그린 램프 · 어두움']].map(([v,n])=>`<option value="${v}"${data.theme===v?' selected':''}>${n}</option>`).join('')}</select></label>
+      <p class="hint">가게 손님 화면·관리자 화면의 테마와 이름이 같아요. 같은 것으로 맞춰 두면 한 벌이 돼요.</p></div>
     <div class="box">${field('큰 글씨 한마디','tagline',{rows:2})}${field('작은 소개 글','intro',{rows:3})}</div>
 
     ${listBox('가게 소개 3줄','사진 아래에 나오는 짧은 소개예요.','points',i=>field('제목',`points.${i}.title`)+field('설명',`points.${i}.text`,{rows:2}),'소개 줄 추가')}
@@ -366,6 +368,7 @@ const renderFor=list=>(RENDER[list.split('.')[0]]||renderAll)();
 function normalize(j){
   const A=(v)=>Array.isArray(v)?v:[];
   const d={version:1,updated:'',notice:'',tagline:'',intro:'',...j};
+  d.theme=['bossa','record','bluenote','velvet','green'].includes(j.theme)?j.theme:'bossa';
   d.hours={open:'19:30',close:'23:30',...(j.hours||{})}; d.hours.sets=A(d.hours.sets).slice(0,2); while(d.hours.sets.length<2) d.hours.sets.push('');
   const t0=today();
   d.closedWeekdays=A(j.closedWeekdays).map(Number); d.closedDates=A(j.closedDates).filter(x=>!(/^\d{4}-\d{2}-\d{2}$/.test(x)&&x<t0)).sort();

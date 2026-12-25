@@ -368,6 +368,7 @@ const LIVE_SHEET_CSV = "";
 const DEFAULTS = {
   theme: "bossa",
   notice: "",
+  noticeUntil: "",
   tagline: "대화 사이에 재즈,\n그리고 술 한 잔.",
   intro: "재즈와 블루스 라이브를 들으며 술 한 잔과 이야기를 나누는 공간입니다.\n재즈를 잘 몰라도 좋습니다.",
   hours: { open:"19:30", close:"23:30", sets:["20:00","21:30"] },
@@ -501,7 +502,10 @@ document.querySelectorAll('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterb
 /* ---------- 소개 글 · 공지 · 사진 ---------- */
 if(C.tagline) $('tagline').innerHTML=br(C.tagline);
 if(C.intro) $('intro').innerHTML=br(C.intro);
-if(C.notice){ $('notice').innerHTML=icon('bell')+`<span>${br(C.notice)}</span>`; $('notice').hidden=false; }
+/* 공지 끝나는 날(noticeUntil): 한국 날짜로 그날까지 보이고 다음 날부터 숨겨요. 비어 있으면 계속 보여요 */
+const KST_TODAY=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+const noticeOver=/^\d{4}-\d{2}-\d{2}$/.test(C.noticeUntil||'')&&C.noticeUntil<KST_TODAY;
+if(C.notice&&!noticeOver){ $('notice').innerHTML=icon('bell')+`<span>${br(C.notice)}</span>`; $('notice').hidden=false; }
 const photos=arr(C.gallery,DEFAULTS.gallery).filter(p=>p&&/^photos\/[\w.\-]+$/.test(p.src||''));
 $('gallery').innerHTML=photos.map(p=>`<img src="${esc(p.src)}" alt="${esc(p.alt||'가게 사진')}" loading="lazy" tabindex="0" role="button">`).join('');
 $('about').querySelector('.gallery').hidden=!photos.length;

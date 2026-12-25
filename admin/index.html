@@ -179,6 +179,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today=()=>ymd(new Date());
+const kstToday=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10); // 공지 끝나는 날은 홈페이지와 같이 한국 날짜로 봐요
 
 let token=''; try{ token=localStorage.getItem(TOKEN_KEY)||''; }catch(e){}
 let data=null;            // 지금 고치고 있는 내용
@@ -300,8 +301,8 @@ function listBox(title,hint,list,fields,addLabel){
 }
 function renderAbout(){
   $('p-about').innerHTML=`<h2>공지</h2>
-    <p class="hint">적으면 홈페이지 맨 위에 눈에 띄게 나와요. 임시 휴무·대관·이벤트 알릴 때 쓰고, 끝나면 비워 두세요.</p>
-    <div class="box">${field('공지 글','notice',{rows:2,ph:'예) 12월 24일은 대관으로 일반 입장이 어려워요.'})}</div>
+    <p class="hint">적으면 홈페이지 맨 위에 눈에 띄게 나와요. 임시 휴무·대관·이벤트 알릴 때 쓰세요. 끝나는 날을 정하면 그날까지만 보이고 다음 날 저절로 내려가요. 비워 두면 계속 보여요.</p>
+    <div class="box">${field('공지 글','notice',{rows:2,ph:'예) 12월 24일은 대관으로 일반 입장이 어려워요.'})}${field('끝나는 날 (없으면 비우기)','noticeUntil',{type:'date'})}</div>
 
     <h2>영업 시간 · 쉬는 날</h2>
     <div class="box">
@@ -367,7 +368,9 @@ const renderFor=list=>(RENDER[list.split('.')[0]]||renderAll)();
 /* ---------- 내용 다듬기 ---------- */
 function normalize(j){
   const A=(v)=>Array.isArray(v)?v:[];
-  const d={version:1,updated:'',notice:'',tagline:'',intro:'',...j};
+  const d={version:1,updated:'',notice:'',noticeUntil:'',tagline:'',intro:'',...j};
+  /* 끝난 공지는 불러올 때 글과 날짜를 함께 비워요 (지난 날짜가 남으면 새로 쓴 공지까지 안 보여요) */
+  if(d.noticeUntil&&d.noticeUntil<kstToday()){ d.notice=''; d.noticeUntil=''; }
   d.theme=['bossa','record','bluenote','velvet','green'].includes(j.theme)?j.theme:'bossa';
   d.hours={open:'19:30',close:'23:30',...(j.hours||{})}; d.hours.sets=A(d.hours.sets).slice(0,2); while(d.hours.sets.length<2) d.hours.sets.push('');
   const t0=today();
@@ -387,7 +390,7 @@ function normalize(j){
 function cleaned(){
   const d=JSON.parse(JSON.stringify(data));
   const t=s=>String(s??'').trim();
-  d.notice=t(d.notice); d.tagline=t(d.tagline); d.intro=t(d.intro);
+  d.notice=t(d.notice); if(!d.notice||!d.noticeUntil) delete d.noticeUntil; d.tagline=t(d.tagline); d.intro=t(d.intro);
   d.hours.sets=d.hours.sets.filter(Boolean);
   d.closedWeekdays.sort();
   d.closedDates.sort();
@@ -452,6 +455,7 @@ async function save(){
   const out=cleaned();
   const badDate=out.closedDates.find(d=>!/^\d{4}-\d{2}-\d{2}$/.test(d));
   if(badDate){ showTab('about'); say(`임시로 쉬는 날 「${badDate}」을 2026-12-25 같은 모양으로 적어 주세요.`,'bad'); return; }
+  if(out.noticeUntil&&out.noticeUntil<kstToday()){ showTab('about'); say('공지 끝나는 날이 이미 지났어요. 오늘이나 그 뒤 날짜로 바꾸거나 비워 주세요.','bad'); return; }
   if(!out.hours.open||!out.hours.close||!out.hours.sets.length){ showTab('about'); say('문 여는 시간·닫는 시간·1부 시작 시간을 채워 주세요.','bad'); return; }
   out.updated=new Date().toISOString();
   busy=true; $('save').disabled=true;
